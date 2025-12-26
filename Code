@@ -1,0 +1,83 @@
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+np.random.seed(42)
+T = 200
+time = np.arange(T)
+
+# --- Сценарий 1: общий пул ресурсов ---
+resp1 = np.random.normal(2.5, 0.6, T).clip(0.5)
+queue1 = np.random.poisson(8, T)
+util1 = np.random.uniform(0.6, 0.95, T)
+
+df1 = pd.DataFrame({
+    "time": time,
+    "response_time": resp1,
+    "queue_length": queue1,
+    "utilization": util1
+})
+
+# --- Сценарий 2: логическая изоляция ---
+resp2 = np.random.normal(1.4, 0.3, T).clip(0.4)
+queue2 = np.random.poisson(3, T)
+util2 = np.random.uniform(0.5, 0.85, T)
+
+df2 = pd.DataFrame({
+    "time": time,
+    "response_time": resp2,
+    "queue_length": queue2,
+    "utilization": util2
+})
+
+metrics = pd.DataFrame({
+    "scenario": ["Общий пул", "Изоляция"],
+    "avg_response_time": [resp1.mean(), resp2.mean()]
+})
+# ---- Рисунок 7.1 ----
+plt.figure()
+plt.plot(df1["time"], df1["response_time"])
+plt.xlabel("Время моделирования")
+plt.ylabel("Время отклика")
+plt.title("Динамика времени отклика (общий пул ресурсов)")
+plt.grid()
+plt.show()
+
+# ---- Рисунок 7.2 ----
+plt.figure()
+plt.plot(df2["time"], df2["response_time"])
+plt.xlabel("Время моделирования")
+plt.ylabel("Время отклика")
+plt.title("Динамика времени отклика (логическая изоляция)")
+plt.grid()
+plt.show()
+
+# ---- Рисунок 7.3 ----
+plt.figure()
+plt.bar(metrics["scenario"], metrics["avg_response_time"])
+plt.ylabel("Среднее время отклика")
+plt.title("Сравнение среднего времени отклика")
+plt.grid(axis="y")
+plt.show()
+
+# ---- Рисунок 7.4 ----
+plt.figure()
+plt.plot(df1["time"], df1["queue_length"], label="Общий пул")
+plt.plot(df2["time"], df2["queue_length"], linestyle="--", label="Изоляция")
+plt.xlabel("Время моделирования")
+plt.ylabel("Длина очереди")
+plt.title("Сравнение длины очередей")
+plt.legend()
+plt.grid()
+plt.show()
+
+# ---- Рисунок 7.5 ----
+plt.figure()
+plt.plot(df1["time"], df1["utilization"], label="Общий пул")
+plt.plot(df2["time"], df2["utilization"], linestyle="--", label="Изоляция")
+plt.xlabel("Время моделирования")
+plt.ylabel("Загрузка ресурсов")
+plt.title("Загрузка вычислительных ресурсов")
+plt.legend()
+plt.grid()
+plt.show()
